@@ -3,8 +3,13 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt
 from passlib.context import CryptContext
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
 security = HTTPBearer()
-SECRET_KEY = "AI_CAREER_COACH_SECRET_KEY"
+SECRET_KEY = os.getenv("SECRET_KEY", "AI_CAREER_COACH_SECRET_KEY")
 
 ALGORITHM = "HS256"
 
