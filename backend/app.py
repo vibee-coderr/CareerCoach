@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from collections import Counter
@@ -10,13 +10,23 @@ from services.pdf_service import create_career_report
 
 import os
 import uuid
+from datetime import datetime
 
 from database.database import SessionLocal, engine
-from database.models import Base, InterviewResult, UserResumeScore
+from database.models import (
+    Base,
+    InterviewResult,
+    InterviewResultFeedback,
+    ResumeAnalysisVersion,
+    RoadmapProgress,
+    UserPreference,
+    UserResumeScore,
+)
 
 from utils.resume_parser import extract_text_from_pdf
 
 from services.ai_service import analyze_resume_with_fallback
+from services.groq_service import match_job_description
 from services.skill_gap_service import find_skill_gap
 from services.roadmap_services import generate_learning_roadmap
 from services.resume_score_service import calculate_resume_score
@@ -26,6 +36,25 @@ from services.interview_service import (
     evaluate_answer,
     generate_next_question
 )
+
+
+class TargetRoleInput(BaseModel):
+
+    target_role: str
+
+
+class RoadmapProgressInput(BaseModel):
+
+    target_role: str
+
+    skill: str
+
+    status: str
+
+
+class JobMatchInput(BaseModel):
+
+    job_description: str
 
 # ---------------------------------------------------
 # FastAPI App
@@ -64,6 +93,203 @@ def home():
     return {
         "message": "AI Career Coach API Running"
     }
+
+
+@app.get("/preferences")
+def get_preferences(current_user=Depends(get_current_user)):
+    db = SessionLocal()
+    try:
+        preferences = db.query(UserPreference).filter(
+            UserPreference.user_id == current_user["id"]
+        ).first()
+        return {
+            "target_role": preferences.target_role if preferences else "AI Engineer"
+        }
+    finally:
+        db.close()
+
+
+@app.put("/preferences")
+def update_preferences(
+    data: TargetRoleInput,
+    current_user=Depends(get_current_user)
+):
+    target_role = data.target_role.strip()
+    if not 2 <= len(target_role) <= 100:
+        raise HTTPException(
+            status_code=422,
+            detail="Target role must be between 2 and 100 characters."
+        )
+
+    db = SessionLocal()
+    try:
+        preferences = db.query(UserPreference).filter(
+            UserPreference.user_id == current_user["id"]
+        ).first()
+
+        if preferences:
+            preferences.target_role = target_role
+        else:
+            db.add(UserPreference(
+                user_id=current_user["id"],
+                target_role=target_role
+            ))
+
+        db.commit()
+        return {"target_role": target_role}
+    finally:
+        db.close()
+
+
+@app.get("/resume-versions")
+def resume_versions(current_user=Depends(get_current_user)):
+    db = SessionLocal()
+    try:
+        versions = db.query(ResumeAnalysisVersion).filter(
+            ResumeAnalysisVersion.user_id == current_user["id"]
+        ).order_by(
+            ResumeAnalysisVersion.created_at.desc(),
+            ResumeAnalysisVersion.id.desc()
+        ).limit(20).all()
+        return [
+            {
+                "id": version.id,
+                "target_role": version.target_role,
+                "score": version.score,
+                "skills": version.skills or [],
+                "missing_skills": version.missing_skills or [],
+                "created_at": version.created_at.isoformat(),
+            }
+            for version in versions
+        ]
+    finally:
+        db.close()
+
+
+@app.get("/resume-latest")
+def resume_latest(current_user=Depends(get_current_user)):
+    db = SessionLocal()
+    try:
+        version = db.query(ResumeAnalysisVersion).filter(
+            ResumeAnalysisVersion.user_id == current_user["id"]
+        ).order_by(
+            ResumeAnalysisVersion.created_at.desc(),
+            ResumeAnalysisVersion.id.desc()
+        ).first()
+        if not version:
+            return {"analysis": None}
+        return {
+            "analysis": {
+                "success": True,
+                "analysis": {"skills": version.skills or []},
+                "skill_gap": {"missing_skills": version.missing_skills or []},
+                "resume_score": version.score,
+                "resume_version_id": version.id,
+                "roadmap": generate_learning_roadmap(version.missing_skills or []),
+                "role": version.target_role,
+            }
+        }
+    finally:
+        db.close()
+
+
+@app.get("/roadmap-progress")
+def get_roadmap_progress(
+    target_role: str,
+    current_user=Depends(get_current_user)
+):
+    db = SessionLocal()
+    try:
+        rows = db.query(RoadmapProgress).filter(
+            RoadmapProgress.user_id == current_user["id"],
+            RoadmapProgress.target_role == target_role.strip()
+        ).all()
+        return [
+            {"skill": row.skill, "status": row.status}
+            for row in rows
+        ]
+    finally:
+        db.close()
+
+
+@app.put("/roadmap-progress")
+def update_roadmap_progress(
+    data: RoadmapProgressInput,
+    current_user=Depends(get_current_user)
+):
+    allowed_statuses = {"not_started", "in_progress", "completed"}
+    role = data.target_role.strip()
+    skill = data.skill.strip()
+    if not role or not skill or len(role) > 100 or len(skill) > 150:
+        raise HTTPException(status_code=422, detail="A valid role and skill are required.")
+    if data.status not in allowed_statuses:
+        raise HTTPException(status_code=422, detail="Roadmap status is invalid.")
+
+    db = SessionLocal()
+    try:
+        row = db.query(RoadmapProgress).filter(
+            RoadmapProgress.user_id == current_user["id"],
+            RoadmapProgress.target_role == role,
+            RoadmapProgress.skill == skill
+        ).first()
+        if row:
+            row.status = data.status
+            row.updated_at = datetime.utcnow()
+        else:
+            row = RoadmapProgress(
+                user_id=current_user["id"],
+                target_role=role,
+                skill=skill,
+                status=data.status,
+                updated_at=datetime.utcnow()
+            )
+            db.add(row)
+        db.commit()
+        return {"skill": row.skill, "status": row.status}
+    finally:
+        db.close()
+
+
+@app.post("/match-job")
+def match_job(
+    data: JobMatchInput,
+    current_user=Depends(get_current_user)
+):
+    description = data.job_description.strip()
+    if len(description) < 80 or len(description) > 20000:
+        raise HTTPException(
+            status_code=422,
+            detail="Paste a job description between 80 and 20,000 characters."
+        )
+
+    db = SessionLocal()
+    try:
+        resume = db.query(ResumeAnalysisVersion).filter(
+            ResumeAnalysisVersion.user_id == current_user["id"]
+        ).order_by(
+            ResumeAnalysisVersion.created_at.desc(),
+            ResumeAnalysisVersion.id.desc()
+        ).first()
+        if not resume:
+            raise HTTPException(
+                status_code=409,
+                detail="Analyze your resume before matching it to a job."
+            )
+        skills = resume.skills or []
+        role = resume.target_role
+    finally:
+        db.close()
+
+    try:
+        result = match_job_description(skills, role, description)
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Job matching is temporarily unavailable. Please try again."
+        )
+    return result
+
+
 # ---------------------------------------------------
 # Request Models
 # ---------------------------------------------------
@@ -77,6 +303,8 @@ class InterviewStart(BaseModel):
     difficulty: str
 
     total_questions: int
+
+    focus_topic: str | None = None
 
 
 class ChatInput(BaseModel):
@@ -94,6 +322,8 @@ class ChatInput(BaseModel):
     question_number: int
 
     total_questions: int
+
+    focus_topic: str | None = None
 
 
 # ---------------------------------------------------
@@ -128,6 +358,9 @@ async def analyze_resume(
     )
 
     resume_score = calculate_resume_score(skill_gap)
+    roadmap = generate_learning_roadmap(
+        skill_gap["missing_skills"]
+    )
 
     db = SessionLocal()
     try:
@@ -143,13 +376,36 @@ async def analyze_resume(
                 score=resume_score["score"]
             ))
 
+        version = ResumeAnalysisVersion(
+            user_id=current_user["id"],
+            target_role=role,
+            score=resume_score["score"],
+            skills=analysis.get("skills", []),
+            missing_skills=skill_gap.get("missing_skills", []),
+            created_at=datetime.utcnow()
+        )
+        db.add(version)
+
+        for skill in skill_gap.get("missing_skills", []):
+            item = db.query(RoadmapProgress).filter(
+                RoadmapProgress.user_id == current_user["id"],
+                RoadmapProgress.target_role == role,
+                RoadmapProgress.skill == skill
+            ).first()
+            if not item:
+                db.add(RoadmapProgress(
+                    user_id=current_user["id"],
+                    target_role=role,
+                    skill=skill,
+                    status="not_started",
+                    updated_at=datetime.utcnow()
+                ))
+
         db.commit()
+        db.refresh(version)
+        version_id = version.id
     finally:
         db.close()
-
-    roadmap = generate_learning_roadmap(
-        skill_gap["missing_skills"]
-    )
 
     return {
 
@@ -160,6 +416,10 @@ async def analyze_resume(
         "skill_gap": skill_gap,
 
         "resume_score": resume_score["score"],
+
+        "resume_version_id": version_id,
+
+        "role": role,
 
         "roadmap": roadmap
 
@@ -226,7 +486,9 @@ def start_interview(data: InterviewStart):
 
         data.skills,
 
-        data.difficulty
+        data.difficulty,
+
+        data.focus_topic
 
     )
 
@@ -266,9 +528,7 @@ def chat_interview(data: ChatInput,current_user=Depends(get_current_user)):
 
     try:
 
-        db.add(
-
-            InterviewResult(
+        result = InterviewResult(
                 user_id=current_user["id"],
 
                 interview_id=data.interview_id,
@@ -293,8 +553,14 @@ def chat_interview(data: ChatInput,current_user=Depends(get_current_user)):
                 )
 
             )
-
-        )
+        db.add(result)
+        db.flush()
+        db.add(InterviewResultFeedback(
+            interview_result_id=result.id,
+            feedback=evaluation.get("feedback", ""),
+            correct_answer=evaluation.get("correct_answer", ""),
+            improvement_points=evaluation.get("improvement_points", [])
+        ))
 
         db.commit()
 
@@ -326,7 +592,9 @@ def chat_interview(data: ChatInput,current_user=Depends(get_current_user)):
 
         evaluation["score"],
 
-        data.difficulty
+        data.difficulty,
+
+        data.focus_topic
 
     )
 
@@ -563,6 +831,11 @@ def history(
 
     )
 
+    feedback_rows = db.query(InterviewResultFeedback).filter(
+        InterviewResultFeedback.interview_result_id.in_([row.id for row in results])
+    ).all() if results else []
+    feedback_by_id = {row.interview_result_id: row for row in feedback_rows}
+
     db.close()
 
     return [
@@ -583,7 +856,15 @@ def history(
 
             "score":r.score,
 
-            "topic":r.topic
+            "topic":r.topic,
+
+            "answer":r.answer,
+
+            "feedback":feedback_by_id[r.id].feedback if r.id in feedback_by_id else "",
+
+            "correct_answer":feedback_by_id[r.id].correct_answer if r.id in feedback_by_id else "",
+
+            "improvement_points":feedback_by_id[r.id].improvement_points if r.id in feedback_by_id else []
 
         }
 
@@ -748,6 +1029,17 @@ def clear_history(
 ):
 
     db = SessionLocal()
+
+    result_ids = [row[0] for row in db.query(
+        InterviewResult.id
+    ).filter(
+        InterviewResult.user_id == current_user["id"]
+    ).all()]
+
+    if result_ids:
+        db.query(InterviewResultFeedback).filter(
+            InterviewResultFeedback.interview_result_id.in_(result_ids)
+        ).delete(synchronize_session=False)
 
     db.query(
 

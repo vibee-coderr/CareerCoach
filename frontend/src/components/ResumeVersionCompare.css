@@ -1,0 +1,102 @@
+.resume-compare {
+  margin-top: 26px;
+  padding: 24px;
+  border: 1px solid var(--line, #e8dfd1);
+  background: var(--surface, #fffdf8);
+}
+
+.resume-compare-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resume-compare-heading h2 {
+  margin: 0;
+  color: var(--ink, #172941);
+  font: 800 1.35rem "Manrope", sans-serif;
+}
+
+.resume-compare-heading > span {
+  padding: 7px 10px;
+  border-radius: 99px;
+  background: #f2ecdf;
+  color: #5b6672;
+  font-size: .78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.resume-version-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.resume-version-selectors label {
+  display: grid;
+  gap: 7px;
+  color: #596777;
+  font-size: .8rem;
+  font-weight: 750;
+}
+
+.resume-version-selectors select {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ddd4c6;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #18324e;
+}
+
+.resume-comparison-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.comparison-score,
+.comparison-detail {
+  padding: 16px;
+  border: 1px solid #eee6d9;
+  border-radius: 11px;
+  background: #faf7f0;
+}
+
+.comparison-score { display: grid; align-content: start; gap: 5px; }
+.comparison-score span,
+.comparison-score small { color: #667085; font-size: .78rem; }
+.comparison-score strong { font: 800 1.8rem "Manrope", sans-serif; }
+.score-up { color: #287451; }
+.score-down { color: #b54843; }
+
+.comparison-detail h3 {
+  margin: 0 0 8px;
+  color: #18324e;
+  font-size: .87rem;
+}
+
+.comparison-detail p,
+.resume-compare-empty {
+  margin: 0;
+  color: #667085;
+  font-size: .88rem;
+  line-height: 1.55;
+}
+
+.resume-compare-empty { margin-top: 17px; }
+
+@media (max-width: 720px) {
+  .resume-comparison-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .resume-compare { padding: 19px; }
+  .resume-compare-heading { align-items: flex-start; flex-direction: column; }
+  .resume-version-selectors { grid-template-columns: 1fr; }
+  .resume-comparison-results { grid-template-columns: 1fr; }
+}

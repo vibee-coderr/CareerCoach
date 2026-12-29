@@ -41,7 +41,8 @@ def call_llm(prompt):
 def generate_first_question(
     role,
     skills,
-    difficulty
+    difficulty,
+    focus_topic=None
 ):
 
     prompt = f"""
@@ -49,6 +50,9 @@ You are an expert technical interviewer.
 
 Candidate Role:
 {role}
+
+Focus Topic:
+{focus_topic or ', '.join(skills) or 'General role fundamentals'}
 
 Difficulty:
 {difficulty}
@@ -131,7 +135,8 @@ def generate_next_question(
     previous_question,
     candidate_answer,
     score,
-    difficulty
+    difficulty,
+    focus_topic=None
 ):
 
     prompt = f"""
@@ -139,6 +144,9 @@ You are an experienced interviewer.
 
 Role:
 {role}
+
+Focus Topic:
+{focus_topic or 'Continue from the previous question'}
 
 Current Difficulty:
 {difficulty}

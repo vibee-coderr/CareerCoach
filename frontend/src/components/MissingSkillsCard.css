@@ -1,6 +1,6 @@
 .card{
 
-background:white;
+background:var(--surface,#fffdf8);
 
 padding:25px;
 
@@ -26,7 +26,7 @@ margin-top:20px;
 
 .missing-badge{
 
-background:#ef4444;
+background:#b36f42;
 
 color:white;
 

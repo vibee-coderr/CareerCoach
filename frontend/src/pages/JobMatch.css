@@ -1,0 +1,80 @@
+.job-match-form {
+  display: grid;
+  gap: 11px;
+  margin-top: 28px;
+  padding: 24px;
+}
+
+.job-match-form > label {
+  color: var(--ink, #172941);
+  font-weight: 750;
+}
+
+.job-match-form textarea {
+  width: 100%;
+  min-height: 250px;
+  padding: 14px;
+  border: 1px solid #d9d2c5;
+  border-radius: 11px;
+  background: #fffefa;
+  color: var(--ink, #172941);
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.job-match-form textarea:focus {
+  border-color: #547b96;
+  outline: 3px solid #e4edf0;
+}
+
+.job-match-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.job-match-form-footer span { color: #75808a; font-size: .8rem; }
+
+.job-match-results { display: grid; gap: 17px; margin-top: 24px; }
+
+.job-match-score {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 23px;
+}
+
+.match-score-ring {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  place-items: center;
+  border: 8px solid #d2aa68;
+  border-radius: 50%;
+  color: #173956;
+}
+
+.match-score-ring strong { font: 800 1.45rem "Manrope", sans-serif; }
+.job-match-score h2 { margin: 0 0 5px; color: #182b42; font: 800 1.3rem "Manrope", sans-serif; }
+.job-match-score p:last-child { margin: 0; color: #637084; line-height: 1.55; }
+
+.job-match-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+
+.job-match-panel { padding: 22px; }
+.job-match-panel h2 { margin: 0 0 13px; color: #182b42; font: 800 1.08rem "Manrope", sans-serif; }
+.job-match-panel p { color: #637084; line-height: 1.55; }
+.job-match-panel ol { display: grid; gap: 10px; padding-left: 22px; color: #4e5f70; line-height: 1.55; }
+
+.job-skill-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.job-skill-list li { padding: 7px 10px; border-radius: 8px; background: #e8f0ed; color: #275c50; font-size: .84rem; font-weight: 700; }
+.job-match-empty { margin-bottom: 0; }
+
+@media (max-width: 620px) {
+  .job-match-form, .job-match-panel { padding: 18px; }
+  .job-match-form-footer { align-items: stretch; flex-direction: column; }
+  .job-match-form-footer .button { width: 100%; }
+  .job-match-score { align-items: flex-start; flex-direction: column; }
+  .job-match-columns { grid-template-columns: 1fr; }
+}

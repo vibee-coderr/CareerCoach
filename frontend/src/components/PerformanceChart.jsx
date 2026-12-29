@@ -64,6 +64,14 @@ function PerformanceChart({
 
                         dataKey="Score"
 
+                        stroke="#bd9250"
+
+                        strokeWidth={3}
+
+                        dot={{ fill: "#183c59", strokeWidth: 2, r: 4 }}
+
+                        activeDot={{ r: 6 }}
+
                     />
 
                 </LineChart>

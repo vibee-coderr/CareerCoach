@@ -1,6 +1,6 @@
 .score-card{
 
-background:white;
+background:var(--surface,#fffdf8);
 
 padding:30px;
 
@@ -30,7 +30,7 @@ justify-content:center;
 
 align-items:center;
 
-border:12px solid #2563eb;
+border:12px solid #326b83;
 
 }
 
@@ -38,6 +38,6 @@ border:12px solid #2563eb;
 
 font-size:42px;
 
-color:#2563eb;
+color:#173c58;
 
 }

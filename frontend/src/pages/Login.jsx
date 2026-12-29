@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 import "./Auth.css";
 
@@ -122,6 +122,10 @@ function Login() {
                     </button>
 
                 </form>
+
+                <p className="forgot-password-link">
+                    <Link to="/forgot-password">Forgot your password?</Link>
+                </p>
 
                 <p>
 

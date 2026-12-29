@@ -1,21 +1,70 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
 
-:root { font-family: "DM Sans", sans-serif; color: #172033; background: #f7f8fc; font-synthesis: none; }
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #1a2d42;
+  background: #f4f0e7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --canvas: #f4f0e7;
+  --surface: #fffdf8;
+  --ink: #1a2d42;
+  --navy: #183c59;
+  --blue: #326b83;
+  --gold: #bd9250;
+  --muted: #657382;
+  --line: #e8dfd1;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; background: #f7f8fc; }
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(201, 179, 139, .17), transparent 34rem),
+    linear-gradient(180deg, #f7f4ed 0%, var(--canvas) 58%, #f1eee7 100%);
+  color: var(--ink);
+}
+
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(50, 107, 131, .34);
+  outline-offset: 2px;
+}
+
 .container { min-height: calc(100vh - 72px); }
-.page-shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 56px 0 72px; }
-.eyebrow { margin: 0 0 10px; color: #3b5bdb; font-size: .78rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
-.page-title { margin: 0; color: #16213a; font: 800 clamp(2rem, 4vw, 3.25rem)/1.1 "Manrope", sans-serif; letter-spacing: -.05em; }
-.page-subtitle { max-width: 650px; margin: 16px 0 0; color: #667085; line-height: 1.65; font-size: 1.05rem; }
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 13px 20px; background: #3857d6; color: #fff; font-weight: 700; box-shadow: 0 8px 18px rgba(56,87,214,.22); transition: transform .18s, background .18s, box-shadow .18s; }
-.button:hover:not(:disabled) { background: #2947bd; transform: translateY(-1px); box-shadow: 0 12px 24px rgba(56,87,214,.26); }
-.button:disabled { cursor: not-allowed; opacity: .65; }
-.button-secondary { background: #fff; color: #2e4ac5; border: 1px solid #d9e0f6; box-shadow: none; }
-.button-danger { background: #d83b58; box-shadow: none; }
-.surface { background: #fff; border: 1px solid #e8ebf3; border-radius: 18px; box-shadow: 0 12px 35px rgba(24,39,75,.05); }
-.status-message { padding: 20px; color: #667085; text-align: center; }
-@media (max-width: 640px) { .page-shell { width: min(100% - 28px, 1120px); padding: 36px 0 48px; } }
+.page-shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 72px; }
+.eyebrow { margin: 0 0 10px; color: #9a7136; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.page-title { margin: 0; color: var(--ink); font: 800 clamp(2rem, 4vw, 3.2rem)/1.1 "Manrope", sans-serif; letter-spacing: -.05em; }
+.page-subtitle { max-width: 680px; margin: 15px 0 0; color: var(--muted); line-height: 1.7; font-size: 1.02rem; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #173c58;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: #173c58;
+  color: #fffdf8;
+  font-weight: 750;
+  box-shadow: 0 7px 16px rgba(23, 60, 88, .16);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.button:hover:not(:disabled) { transform: translateY(-1px); background: #225775; box-shadow: 0 10px 21px rgba(23, 60, 88, .2); }
+.button:disabled { cursor: not-allowed; opacity: .6; }
+.button-secondary { border-color: #c9d5d8; background: #f8f6f0; color: #1e4e68; box-shadow: none; }
+.button-secondary:hover:not(:disabled) { background: #edf2ef; }
+.button-danger { border-color: #a74642; background: #a74642; color: #fff; box-shadow: none; }
+.surface { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 12px 34px rgba(39, 49, 59, .055); }
+.status-message { padding: 20px; color: var(--muted); text-align: center; }
+.form-error { color: #a23f3b; font-size: .9rem; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .page-shell { width: min(100% - 28px, 1120px); padding: 34px 0 48px; }
+}

@@ -9,6 +9,9 @@ import Summary from "./pages/Summary";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import JobMatch from "./pages/JobMatch";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -40,6 +43,9 @@ function App() {
 
           />
 
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+
           <Route
 
             path="/"
@@ -65,6 +71,22 @@ function App() {
               <ProtectedRoute>
 
                 <Interview />
+
+              </ProtectedRoute>
+
+            }
+
+          />
+
+          <Route
+
+            path="/job-match"
+
+            element={
+
+              <ProtectedRoute>
+
+                <JobMatch />
 
               </ProtectedRoute>
 

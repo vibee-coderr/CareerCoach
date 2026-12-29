@@ -1,6 +1,6 @@
 .card{
 
-background:white;
+background:var(--surface,#fffdf8);
 
 padding:25px;
 
@@ -26,7 +26,7 @@ margin-top:20px;
 
 .skill-badge{
 
-background:#2563eb;
+background:#285c73;
 
 color:white;
 

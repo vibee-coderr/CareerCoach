@@ -4,7 +4,9 @@ function TopicCard({
 
     topics,
 
-    color
+    color,
+
+    onTopicClick
 
 }) {
 
@@ -36,20 +38,18 @@ function TopicCard({
 
                                 (topic,index)=>(
 
-                                    <li
-
-                                        key={index}
-
-                                        style={{
-
-                                            color
-
-                                        }}
-
-                                    >
-
-                                        {topic}
-
+                                    <li key={index}>
+                                        {onTopicClick ? (
+                                            <button
+                                                className="topic-practice-button"
+                                                style={{ color }}
+                                                onClick={() => onTopicClick(topic)}
+                                            >
+                                                Practice {topic} →
+                                            </button>
+                                        ) : (
+                                            <span style={{ color }}>{topic}</span>
+                                        )}
                                     </li>
 
                                 )

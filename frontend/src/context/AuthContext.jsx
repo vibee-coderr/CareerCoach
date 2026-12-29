@@ -1,35 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useState } from "react";
 import api from "../api";
-
-const AuthContext = createContext();
+import { AuthContext } from "./authContextValue";
 
 export function AuthProvider({ children }) {
 
-    const [user, setUser] = useState(null);
-
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-
-        const token = localStorage.getItem("token");
-        const username = localStorage.getItem("username");
-        const email = localStorage.getItem("email");
-
-        if (token) {
-
-            api.defaults.headers.common["Authorization"] =
-                `Bearer ${token}`;
-
-            setUser({
-                username,
-                email
-            });
-
-        }
-
-        setLoading(false);
-
-    }, []);
+    const [user, setUser] = useState(() => {
+        if (!localStorage.getItem("token")) return null;
+        return {
+            username: localStorage.getItem("username"),
+            email: localStorage.getItem("email")
+        };
+    });
+    const loading = false;
 
     const login = (data) => {
 
@@ -89,4 +71,3 @@ export function AuthProvider({ children }) {
 
 }
 
-export const useAuth = () => useContext(AuthContext);

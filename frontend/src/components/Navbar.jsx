@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 import "./Navbar.css";
 
@@ -39,6 +39,12 @@ function Navbar() {
                         <NavLink to="/">
 
                             Resume
+
+                        </NavLink>
+
+                        <NavLink to="/job-match">
+
+                            Job Match
 
                         </NavLink>
 
