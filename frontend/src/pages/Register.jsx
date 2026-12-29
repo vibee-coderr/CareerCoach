@@ -1,14 +1,15 @@
 import { useState } from "react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import api from "../api";
+import { useAuth } from "../context/AuthContext";
 
 import "./Auth.css";
 
 function Register() {
 
-    const navigate = useNavigate();
+    const { logout } = useAuth();
 
     const [username, setUsername] = useState("");
 
@@ -38,7 +39,10 @@ function Register() {
 
             alert("Registration Successful!");
 
-            navigate("/login");
+            // Registration can be opened while another account is signed in.
+            // Clear that session so the new account must authenticate before
+            // any protected page (including the dashboard) can be viewed.
+            logout();
 
         }
 
