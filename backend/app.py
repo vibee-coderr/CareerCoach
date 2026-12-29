@@ -12,7 +12,7 @@ import os
 import uuid
 
 from database.database import SessionLocal, engine
-from database.models import Base, InterviewResult
+from database.models import Base, InterviewResult, UserResumeScore
 
 from utils.resume_parser import extract_text_from_pdf
 
@@ -103,7 +103,8 @@ class ChatInput(BaseModel):
 @app.post("/analyze-resume")
 async def analyze_resume(
     file: UploadFile = File(...),
-    role: str = Form("AI Engineer")
+    role: str = Form("AI Engineer"),
+    current_user=Depends(get_current_user)
 ):
 
     path = os.path.join(
@@ -126,6 +127,26 @@ async def analyze_resume(
         role
     )
 
+    resume_score = calculate_resume_score(skill_gap)
+
+    db = SessionLocal()
+    try:
+        stored_score = db.query(UserResumeScore).filter(
+            UserResumeScore.user_id == current_user["id"]
+        ).first()
+
+        if stored_score:
+            stored_score.score = resume_score["score"]
+        else:
+            db.add(UserResumeScore(
+                user_id=current_user["id"],
+                score=resume_score["score"]
+            ))
+
+        db.commit()
+    finally:
+        db.close()
+
     roadmap = generate_learning_roadmap(
         skill_gap["missing_skills"]
     )
@@ -137,6 +158,8 @@ async def analyze_resume(
         "analysis": analysis,
 
         "skill_gap": skill_gap,
+
+        "resume_score": resume_score["score"],
 
         "roadmap": roadmap
 
@@ -338,7 +361,13 @@ def dashboard(
         InterviewResult
     ).filter(
         InterviewResult.user_id == current_user["id"]
+    ).order_by(
+        InterviewResult.id.asc()
     ).all()
+
+    resume_score = db.query(UserResumeScore.score).filter(
+        UserResumeScore.user_id == current_user["id"]
+    ).scalar()
 
     db.close()
 
@@ -352,7 +381,8 @@ def dashboard(
             "easy_count": 0,
             "medium_count": 0,
             "hard_count": 0,
-            "recent_scores": []
+            "recent_scores": [],
+            "resume_score": resume_score or 0
         }
 
     total = len(results)
@@ -417,7 +447,8 @@ def dashboard(
 
         "hard_count": difficulty_counter.get("Hard",0),
 
-        "recent_scores": recent_scores
+        "recent_scores": recent_scores,
+        "resume_score": resume_score or 0
 
     }
 
@@ -437,6 +468,8 @@ def get_progress(
         InterviewResult
     ).filter(
         InterviewResult.user_id == current_user["id"]
+    ).order_by(
+        InterviewResult.id.asc()
     ).all()
 
     db.close()

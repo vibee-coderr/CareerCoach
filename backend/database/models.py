@@ -56,3 +56,16 @@ class InterviewResult(Base):
         "User",
         back_populates="interviews"
     )
+
+
+class UserResumeScore(Base):
+
+    __tablename__ = "user_resume_scores"
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    score = Column(Integer, nullable=False, default=0)

@@ -87,7 +87,7 @@ function Dashboard() {
 
       <CareerScore
 
-        resumeScore={85}
+        resumeScore={dashboard.resume_score || 0}
 
         interviewScore={progress.average_score}
 
@@ -99,7 +99,7 @@ function Dashboard() {
 
           title="Resume Score"
 
-          value="85%"
+          value={`${dashboard.resume_score || 0}%`}
 
           icon="📄"
 
