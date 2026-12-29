@@ -43,7 +43,9 @@ ANALYSIS TASK:
 """
     
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        # Llama 3.3 70B was retired by Groq in August 2026. Keep the
+        # model configurable so a future provider change only needs an env var.
+        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         messages=[
             {"role": "user", "content": prompt}
         ]
