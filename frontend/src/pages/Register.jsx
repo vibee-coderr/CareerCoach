@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import api from "../api";
 import { useAuth } from "../context/useAuth";
+import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 import "./Auth.css";
 
@@ -48,13 +49,7 @@ function Register() {
 
         catch(err){
 
-            alert(
-
-                err.response?.data?.detail ||
-
-                "Registration Failed"
-
-            );
+            alert(apiErrorMessage(err, "Registration failed. Please check your details and try again."));
 
         }
 

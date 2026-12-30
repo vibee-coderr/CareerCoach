@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/useAuth";
+import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 import "./Auth.css";
 
@@ -41,13 +42,7 @@ function Login() {
 
         catch (err) {
 
-            alert(
-
-                err.response?.data?.detail ||
-
-                "Login Failed"
-
-            );
+            alert(apiErrorMessage(err, "Login failed. Check your email and password."));
 
         }
 

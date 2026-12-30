@@ -6,9 +6,11 @@ import re
 
 load_dotenv()
 
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
-)
+def _get_client():
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured on the backend.")
+    return Groq(api_key=api_key)
 
 def analyze_resume(resume_text, role="AI Engineer"):
 
@@ -42,7 +44,7 @@ ANALYSIS TASK:
 
 """
     
-    response = client.chat.completions.create(
+    response = _get_client().chat.completions.create(
         # Llama 3.3 70B was retired by Groq in August 2026. Keep the
         # model configurable so a future provider change only needs an env var.
         model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
@@ -79,7 +81,7 @@ Job posting:
 {job_description}
 """
 
-    response = client.chat.completions.create(
+    response = _get_client().chat.completions.create(
         model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         messages=[{"role": "user", "content": prompt}]
     )

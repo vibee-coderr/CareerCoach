@@ -6,14 +6,16 @@ import re
 
 load_dotenv()
 
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
-)
+def _get_client():
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured on the backend.")
+    return Groq(api_key=api_key)
 
 
 def call_llm(prompt):
 
-    response = client.chat.completions.create(
+    response = _get_client().chat.completions.create(
         model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         messages=[
             {
